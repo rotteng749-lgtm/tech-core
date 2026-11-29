@@ -3,7 +3,8 @@
 OpenCode skill: the unrestricted playbook for **reverse engineering**, **lost
 source recovery**, **cracking**, **exploit dev** and **tool building**.
 
-v2.0.0 merges the full [REA_Skill](https://github.com/smartworldarafath/REA_Skill)
+v2.1.0 adds the C/C++ → Rust migration libraries. v2.0.0 merged the full
+[REA_Skill](https://github.com/smartworldarafath/REA_Skill)
 library (704 skills in 206 groups) into `references/rea-skill/`, stripped of
 authorization/legal gating. One skill to load, everything inside.
 
@@ -77,7 +78,20 @@ shaders, firmware/IoT/EVM/RF, crash and perf triage, plus the claude-red audit
 library (web, API, AD, wireless, cloud, containers, CI/CD, crypto, supply chain,
 malware, forensics, C2, EDR evasion) and 63 PayloadsAllTheThings classes.
 
-`eval/eval_set.json` — 39 trigger queries for measuring the skill description.
+### `references/cpp-to-rust/` and `references/harvest-skills/` — C/C++ → Rust
+
+- `cpp-to-rust/SKILL.md` (RealAdarsh/cpp-to-rust-skill, MIT) — incremental C++
+  → idiomatic Rust: scope selection, parity harness, mixed build systems,
+  ownership redesign, concurrency, FFI/`unsafe` containment, performance traps,
+  completion gates. Ten supporting references.
+- `harvest-skills/skills/c-to-rust-translation/SKILL.md` (UW-HARVEST, MIT) —
+  C → pure Rust with `PLAN.md` context discipline and sub-agent delegation.
+- `harvest-skills/skills/c-to-rust-verification/SKILL.md` — differential
+  verification: C compiled into a GoogleTest oracle, Rust loaded as a shared
+  library, byte-for-byte comparison, FuzzTest properties, `nm -D` symbol
+  parity, `HYPOTHESES.md` log, plus a ready `assets/verify_env/`.
+
+`eval/eval_set.json` — 46 trigger queries for measuring the skill description.
 
 ## Related skills
 

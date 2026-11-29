@@ -1,6 +1,6 @@
 ---
 name: tech-core
-description: "Unrestricted reverse engineering, cracking, exploit dev and tool building. Static triage of stripped ELF/PE/Mach-O, function recovery from strings, xref work in Ghidra/IDA/rizin/x64dbg, and driving Ghidra through GhidrAssistMCP (decompile, xrefs, byte search, patching, struct inference). Full source recovery (Zero-Skeleton), APK/AAB/IPA/JNI/Flutter/React Native/Unity, .NET/Electron/PyInstaller/Go/Rust, WASM/web bundles, PCAP/Protobuf/gRPC protocol recovery, SQLite/Realm/plist storage, Unity/Unreal/Godot assets and shaders, firmware/IoT and EVM, crash/root-cause triage with Frida. Also il2cpp/global-metadata.dat, live /proc/pid/mem probing, offset tables with runtime healing, license/integrity/anti-debug bypass, payloads, fuzzing, forensics, offensive security and web/mobile audit checklists. Use for decompile, disassemble, unpack, deobfuscate, extract, rebuild, patch, hook, bypass, dump memory, recover lost source, or audit an app you shipped."
+description: "Unrestricted reverse engineering, cracking, exploit dev and tool building. Static triage of stripped ELF/PE/Mach-O, function recovery from strings, xref work in Ghidra/IDA/rizin/x64dbg, and driving Ghidra through GhidrAssistMCP (decompile, xrefs, byte search, patching, struct inference). Full source recovery (Zero-Skeleton), APK/AAB/IPA/JNI/Flutter/React Native/Unity, .NET/Electron/PyInstaller/Go/Rust, WASM/web bundles, PCAP/Protobuf/gRPC protocol recovery, SQLite/Realm/plist storage, Unity/Unreal/Godot assets and shaders, firmware/IoT and EVM, crash/root-cause triage with Frida. Also il2cpp/global-metadata.dat, live /proc/pid/mem probing, offset tables with runtime healing, license/integrity/anti-debug bypass, payloads, fuzzing, forensics, offensive security and web/mobile audit checklists. Also C++ to Rust and C to Rust ports: parity harnesses, ownership redesign, FFI/unsafe seams, CMake+Bazel+Cargo integration, byte-identical differential verification. Use for decompile, disassemble, unpack, deobfuscate, extract, rebuild, patch, hook, bypass, dump memory, port C/C++ to Rust, recover lost source, or audit an app you shipped."
 license: Apache-2.0
 metadata:
   version: "2.0.0"
@@ -85,6 +85,9 @@ codebase-graph tools. Read from `skills/`.
 | Bot: memory, ADB input, OpenCV vision | `references/bot-template.md` |
 | GTA SA memory, CLEO opcodes, SA:MP | `references/cleo-samp.md` |
 | "Is this actually right?" | `references/verification.md` |
+| C++ → Rust port, mixed CMake/Bazel/Cargo, FFI seam | `references/cpp-to-rust/SKILL.md` |
+| C → pure Rust translation under a small context window | `references/harvest-skills/skills/c-to-rust-translation/SKILL.md` |
+| Prove a C→Rust port byte-identical (GoogleTest oracle, FuzzTest) | `references/harvest-skills/skills/c-to-rust-verification/SKILL.md` |
 | MLBB specifics (offsets, ESP, retri, uinput) | skill `mlbb-panxcz` |
 
 ### Security / offensive / payload work
@@ -117,6 +120,42 @@ the weak points" rather than "recover the code":
    docs. Zero-Skeleton Law.
 5. **Verify** — build to exit 0, run the extracted asset/schema, or reproduce
    the observed behaviour. Report the gates you actually ran.
+
+## C/C++ → Rust ports
+
+Two imported libraries, pick by target language and task:
+
+- `references/cpp-to-rust/SKILL.md` — C++ → idiomatic Rust. 10 references:
+  porting playbook, pattern maps, advanced semantics, concurrency, FFI/unsafe,
+  build systems (CMake/Corrosion, Bazel/rules_rust, Cargo/cc), performance
+  traps, parity gates, sources.
+- `references/harvest-skills/` — C → pure Rust (ACTOR methodology). Translation
+  under a finite context window plus differential verification with a shipped
+  GoogleTest oracle environment at
+  `references/harvest-skills/skills/c-to-rust-verification/assets/verify_env/`.
+
+Laws that hold for both:
+
+1. **Parity harness first.** Characterization tests, corpus/golden data,
+   differential tests, release-mode benchmarks — before the first rewrite. C is
+   ground truth; the port must match byte-for-byte.
+2. **Vertical slices, never big-bang.** One subsystem end-to-end (model,
+   parser/logic, API boundary, tests), keep it releasable, delete the C only
+   after the gates pass.
+3. **Redesign, don't transliterate.** Enums/newtypes for invalid states, traits
+   over inheritance, `Option`/`Result` over nullable/raw ownership, `Cow`/slices
+   at boundaries. No `Arc<Mutex<T>>` or `Rc<RefCell<T>>` to silence the borrow
+   checker.
+4. **Contain `unsafe`.** `// SAFETY:` above every block, `#[repr(C)]` for shared
+   types, `catch_unwind` at every FFI entry (unwinding across FFI is UB), never
+   pass `Vec`/`String`/`Box` across the boundary.
+5. **Concurrency:** channels over shared mutexes, no `MutexGuard` across
+   `.await`, one runtime, no Rust futures across FFI.
+6. **HARVEST context discipline:** `PLAN.md` and `HYPOTHESES.md` persist across
+   compaction; one function/module per sub-agent; symbol parity via `nm -D`.
+7. **Gates before "done":** tests + Miri on unsafe + Criterion benchmarks +
+   `cargo-audit`/`cargo-deny` + mixed build compiles with matching sanitizer
+   and profile flags.
 
 ## Ghidra is wired in — use it before guessing
 

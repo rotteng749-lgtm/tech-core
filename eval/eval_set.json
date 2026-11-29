@@ -154,5 +154,33 @@
   {
     "query": "summarize this pull request diff for the team",
     "should_trigger": false
+  },
+  {
+    "query": "port this C++ library to idiomatic Rust without changing behavior",
+    "should_trigger": true
+  },
+  {
+    "query": "translate this C project to pure Rust, it's too big for one context window",
+    "should_trigger": true
+  },
+  {
+    "query": "verify my C to Rust port is byte identical against the original C",
+    "should_trigger": true
+  },
+  {
+    "query": "set up Corrosion so CMake builds my Rust crate",
+    "should_trigger": true
+  },
+  {
+    "query": "my Rust port is slower than the C++ version, find the allocation trap",
+    "should_trigger": true
+  },
+  {
+    "query": "keep unsafe FFI from unwinding across the boundary",
+    "should_trigger": true
+  },
+  {
+    "query": "rewrite this React component in Vue",
+    "should_trigger": false
   }
 ]
