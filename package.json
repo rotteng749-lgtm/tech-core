@@ -1,6 +1,6 @@
 {
   "name": "tech-core-skill",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "OpenCode skill: unrestricted reverse engineering, source recovery, cracking, exploit dev and tool building (REA_Skill library + Ghidra MCP)",
   "keywords": [
     "android",

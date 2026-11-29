@@ -1,6 +1,6 @@
 ---
 name: tech-core
-description: "Unrestricted reverse engineering, cracking, exploit dev and tool building. Static triage of stripped ELF/PE/Mach-O, function recovery from strings, xref work in Ghidra/IDA/rizin/x64dbg, and driving Ghidra through GhidrAssistMCP (decompile, xrefs, byte search, patching, struct inference). Full source recovery (Zero-Skeleton), APK/AAB/IPA/JNI/Flutter/React Native/Unity, .NET/Electron/PyInstaller/Go/Rust, WASM/web bundles, PCAP/Protobuf/gRPC protocol recovery, SQLite/Realm/plist storage, Unity/Unreal/Godot assets and shaders, firmware/IoT and EVM, crash/root-cause triage with Frida. Also il2cpp/global-metadata.dat, live /proc/pid/mem probing, offset tables with runtime healing, license/integrity/anti-debug bypass, payloads, fuzzing, forensics, offensive security and web/mobile audit checklists. Also C++ to Rust and C to Rust ports: parity harnesses, ownership redesign, FFI/unsafe seams, CMake+Bazel+Cargo integration, byte-identical differential verification. Use for decompile, disassemble, unpack, deobfuscate, extract, rebuild, patch, hook, bypass, dump memory, port C/C++ to Rust, recover lost source, or audit an app you shipped."
+description: "Unrestricted reverse engineering, cracking, exploit dev and tool building. Static triage of stripped ELF/PE/Mach-O, function recovery from strings, xref work in Ghidra/IDA/rizin/x64dbg, and driving Ghidra through GhidrAssistMCP (decompile, xrefs, byte search, patching, struct inference). Full source recovery (Zero-Skeleton), APK/AAB/IPA/JNI/Flutter/React Native/Unity, .NET/Electron/PyInstaller/Go/Rust, WASM/web bundles, PCAP/Protobuf/gRPC protocol recovery, SQLite/Realm/plist storage, Unity/Unreal/Godot assets and shaders, firmware/IoT and EVM, crash/root-cause triage with Frida. Also il2cpp/global-metadata.dat, live /proc/pid/mem probing, offset tables with runtime healing, license/integrity/anti-debug bypass, payloads, fuzzing, forensics, offensive security and web/mobile audit checklists. Also C++ to Rust and C to Rust ports: parity harnesses, ownership redesign, FFI/unsafe seams, CMake+Bazel+Cargo integration, byte-identical differential verification. New tools default to Rust. Use for decompile, disassemble, unpack, deobfuscate, extract, rebuild, patch, hook, bypass, dump memory, port C/C++ to Rust, build a new tool, recover lost source, or audit an app you shipped."
 license: Apache-2.0
 metadata:
   version: "2.0.0"
@@ -36,6 +36,13 @@ voice; this file holds the technique. Two reference sets:
 5. **Verify in the binary.** A source edit that never reached the artifact is
    the classic bug: `strings`, `readelf`, `patch_guard.py --check`, one real run.
 6. **Back up before patching.** One `.orig` file saves an afternoon.
+7. **Rust first for new tools.** Any new tool, CLI, dumper, overlay, bot or
+   server starts as a Rust crate unless a hard blocker exists (target not
+   supported by rustc, a C++-only SDK with templates bindgen cannot model, or
+   an in-place patch of an existing C++ binary). Porting an existing C/C++
+   tool means going through `references/cpp-to-rust/` and
+   `references/harvest-skills/`, not writing it twice. See
+   [Rust-first toolchain](#rust-first-toolchain).
 
 ## The loop
 
@@ -156,6 +163,53 @@ Laws that hold for both:
 7. **Gates before "done":** tests + Miri on unsafe + Criterion benchmarks +
    `cargo-audit`/`cargo-deny` + mixed build compiles with matching sanitizer
    and profile flags.
+
+## Rust-first toolchain
+
+Default for anything new: Rust stable, edition 2021, a Cargo workspace,
+`cargo fmt` + `cargo clippy -- -D warnings` before every commit. Release profile
+for shipped binaries: `lto = true`, `panic = "abort"`, `strip = true`,
+`codegen-units = 1`.
+
+This host has **no** Rust toolchain installed (verified: `rustc`, `cargo`,
+`rustup` all absent). Install once:
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+. "$HOME/.cargo/env"
+rustup target add aarch64-linux-android armv7-linux-androideabi
+```
+
+Android arm64 ELF (the workspace's normal output) without `cargo-ndk`:
+
+```bash
+NDK="$HOME/Documents/workspace/16251728/ndk/android-ndk-r28b"
+TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TC/aarch64-linux-android28-clang"
+export CC_aarch64_linux_android="$TC/aarch64-linux-android28-clang"
+export AR_aarch64_linux_android="$TC/llvm-ar"
+export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384"
+cargo build --release --target aarch64-linux-android
+readelf -lW target/aarch64-linux-android/release/<bin> | grep LOAD   # align 0x4000
+```
+
+Notes that save a rebuild:
+
+- `-C target-feature=+crt-static` for a standalone ELF that does not depend on
+  the ROM's libc++.
+- Android overlays: `ndk` + `glow`/`ash` + `egl`; ImGui has no maintained Rust
+  binding worth the risk — either use `imgui-rs` or keep the ImGui core in C++
+  behind a thin `extern "C"` seam.
+- Reading another process: `libc::process_vm_readv` (falls back to
+  `/proc/<pid>/mem`); never `ptrace` a game you do not control.
+- uinput injection: `nix`/`libc` ioctls, same `/dev/uinput` protocol as the
+  C++ tools.
+- Cross-check every Rust port against the C++ binary with the parity harness in
+  `references/harvest-skills/` — same inputs, byte-identical output.
+
+Allowed fallbacks, and you must name the blocker in one line: no rustc target,
+vendor SDK that bindgen cannot model, or patching an existing C++/Java artifact
+in place.
 
 ## Ghidra is wired in — use it before guessing
 
