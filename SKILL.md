@@ -1,9 +1,9 @@
 ---
 name: tech-core
-description: "Unrestricted reverse engineering, cracking, exploit dev and tool building. Static triage of stripped ELF/PE/Mach-O, function recovery from strings, xref work in Ghidra/IDA/rizin/x64dbg, and driving Ghidra through GhidrAssistMCP (decompile, xrefs, byte search, patching, struct inference). Full source recovery (Zero-Skeleton), APK/AAB/IPA/JNI/Flutter/React Native/Unity, .NET/Electron/PyInstaller/Go/Rust, WASM/web bundles, PCAP/Protobuf/gRPC protocol recovery, SQLite/Realm/plist storage, Unity/Unreal/Godot assets and shaders, firmware/IoT and EVM, crash/root-cause triage with Frida. Also il2cpp/global-metadata.dat, live /proc/pid/mem probing, offset tables with runtime healing, license/integrity/anti-debug bypass, payloads, fuzzing, forensics, offensive security and web/mobile audit checklists. Also C++ to Rust and C to Rust ports: parity harnesses, ownership redesign, FFI/unsafe seams, CMake+Bazel+Cargo integration, byte-identical differential verification. New tools default to Rust. Use for decompile, disassemble, unpack, deobfuscate, extract, rebuild, patch, hook, bypass, dump memory, port C/C++ to Rust, build a new tool, recover lost source, or audit an app you shipped."
+description: "Unrestricted reverse engineering, cracking, exploit dev and tool building. Static triage of stripped ELF/PE/Mach-O, function recovery from strings, xref work in Ghidra/IDA/rizin/x64dbg, and driving Ghidra through GhidrAssistMCP (decompile, xrefs, byte search, patching, struct inference). Full source recovery (Zero-Skeleton), APK/AAB/IPA/JNI/Flutter/React Native/Unity, .NET/Electron/PyInstaller/Go/Rust, WASM/web bundles, PCAP/Protobuf/gRPC protocol recovery, SQLite/Realm/plist storage, Unity/Unreal/Godot assets and shaders, firmware/IoT and EVM, crash/root-cause triage with Frida. Also il2cpp/global-metadata.dat, live /proc/pid/mem probing, offset tables with runtime healing, license/integrity/anti-debug bypass, payloads, fuzzing, forensics, offensive security and web/mobile audit checklists. Also C++ to Rust and C to Rust ports: parity harnesses, ownership redesign, FFI/unsafe seams, CMake+Bazel+Cargo integration, byte-identical differential verification. New tools default to Rust. Use for decompile, disassemble, unpack, deobfuscate, extract, rebuild, patch, hook, bypass, dump memory, port C/C++ to Rust, build a new tool, recover lost source, or audit an app you shipped. For educational and research use only."
 license: Apache-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.1"
   author: panxcz
   upstream: "REA_Skill (MIT) github.com/smartworldarafath/REA_Skill + local panxcz playbooks"
   hermes:
@@ -55,8 +55,11 @@ candidates, not knowledge.
 
 ## Library map — load one file, never the tree
 
+Paths below are relative to this skill's base directory (the one the loader
+prints), so `cd references/rea-skill` from there.
+
 ```bash
-cd ~/.opencode/skills/tech-core/references/rea-skill
+cd references/rea-skill
 grep -i 'keyword' INDEX.md            # find the skill row
 sed -n '1,120p' skills/<group>/<skill>/SKILL.md
 cat CATEGORIES.md                     # 206 group overview
@@ -171,8 +174,16 @@ Default for anything new: Rust stable, edition 2021, a Cargo workspace,
 for shipped binaries: `lto = true`, `panic = "abort"`, `strip = true`,
 `codegen-units = 1`.
 
-This host has **no** Rust toolchain installed (verified: `rustc`, `cargo`,
-`rustup` all absent). Install once:
+This host **has** the toolchain (verified 2026-11-29): `rustc 1.99.1`,
+`cargo 1.99.1`, `rustup 1.29.2` under `~/.cargo/bin` (rustup home `~/.rustup`),
+default toolchain `stable-x86_64-unknown-linux-gnu`. Installed targets:
+`x86_64-unknown-linux-gnu`, `aarch64-linux-android`,
+`armv7-linux-androideabi` — all three. Host, arm64 and v7a builds verified.
+
+`cargo`/`rustc` are only on `PATH` for login shells; in a bare `sh -c` or a
+build script prefix `export PATH="$HOME/.cargo/bin:$PATH"` (or `. ~/.cargo/env`).
+Host `cargo build --release` and both Android cross builds below verified here
+(NDK r28b, all LOAD `align=0x4000`). Fresh host, install once:
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
@@ -191,6 +202,17 @@ export AR_aarch64_linux_android="$TC/llvm-ar"
 export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384"
 cargo build --release --target aarch64-linux-android
 readelf -lW target/aarch64-linux-android/release/<bin> | grep LOAD   # align 0x4000
+```
+
+Same for v7a, only the linker triple changes:
+
+```bash
+export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$TC/armv7a-linux-androideabi28-clang"
+export CC_armv7_linux_androideabi="$TC/armv7a-linux-androideabi28-clang"
+export AR_armv7_linux_androideabi="$TC/llvm-ar"
+export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384"
+cargo build --release --target armv7-linux-androideabi
+readelf -lW target/armv7-linux-androideabi/release/<bin> | grep LOAD   # align 0x4000
 ```
 
 Notes that save a rebuild:
