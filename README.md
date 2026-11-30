@@ -106,3 +106,7 @@ Apache-2.0 for the hand-written playbooks. The imported `references/rea-skill/`
 tree keeps its upstream MIT license (see `references/rea-skill/LICENSE`); parts
 of it derive from PayloadsAllTheThings (MIT), claude-red, Everything Claude Code
 and Understand-Anything.
+
+---
+
+For educational and research use only.
