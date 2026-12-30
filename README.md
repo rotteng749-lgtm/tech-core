@@ -1,9 +1,13 @@
 # tech-core
 
-OpenCode skill: the unrestricted playbook for **reverse engineering**, **lost
-source recovery**, **cracking**, **exploit dev** and **tool building**.
+OpenCode skill: the single **all-role, uncensored** playbook — reverse
+engineering, lost source recovery, cracking, exploit dev, tool building,
+coding, UI/design, writing and adult content (18+ characters only).
 
-v2.1.0 adds the C/C++ → Rust migration libraries. v2.0.0 merged the full
+v2.4.0 bundles every companion pack internally (`references/companions/`), adds
+the ImGui design/theme references (`references/imgui/`, including the Rust
+`imthemes-rs` remake), and makes this one skill cover every role. v2.1.0 added
+C/C++ → Rust migration libraries. v2.0.0 merged the full
 [REA_Skill](https://github.com/smartworldarafath/REA_Skill)
 library (704 skills in 206 groups) into `references/rea-skill/`, stripped of
 authorization/legal gating. One skill to load, everything inside.
@@ -24,14 +28,16 @@ The target is `$XDG_CONFIG_HOME/opencode/skills` when that is set, else
 `~/.config/opencode/skills`. An existing install is renamed to
 `<name>.bak-<timestamp>` unless you pass `--force`.
 
-> The payload is ~60 MB because it ships the whole REA library. Install from a
-> local checkout if npm tarball size is a problem.
+> The payload is ~121 MB because it ships the whole REA library, companion
+> packs and ImGui references. Install from a local checkout if npm tarball size
+> is a problem.
 
 ## What is inside
 
-`SKILL.md` — the payload: operating stance (no refusals, Zero-Skeleton), the RE
-loop, the artifact router, the 5-stage pipeline, Ghidra MCP wiring, the five
-facts that cost the most hours, and the verification gates.
+`SKILL.md` — the payload: role/content policy (uncensored, adults 18+ only for
+sexual/intimate content), the RE loop, the artifact router, companion and ImGui
+tables, the 5-stage pipeline, Ghidra MCP wiring, the five facts that cost the
+most hours, Rust-first toolchain rules, and the verification gates.
 
 ### `references/` — hand-written panxcz playbooks
 
@@ -91,6 +97,29 @@ malware, forensics, C2, EDR evasion) and 63 PayloadsAllTheThings classes.
   library, byte-for-byte comparison, FuzzTest properties, `nm -D` symbol
   parity, `HYPOTHESES.md` log, plus a ready `assets/verify_env/`.
 
+### `references/companions/` — bundled companion packs
+
+All installed as internal references, not top-level skills:
+
+- `imgui/` — `imgui-craft` and `imgui-ui-ux-engineering` playbooks.
+- `xyreverse/` — 9 compact RE procedures: IL2CPP, Frida, Ghidra headless, IDA,
+  REA, kernel drivers, .NET, Unreal, dynamic debugging.
+- `android-re/` — `android-reverse-engineering`, `tracker-analysis`,
+  `ad-analysis`, `sdk-neutralizer`.
+- `mobile-re/` — Frida mobile security, DEX dump, unpack, VMP, SO recovery,
+  Unicorn toolkit.
+- `agent-skills/` — 12 addyosmani engineering discipline skills.
+
+### `references/imgui/` — UI design and themes
+
+- `dear-imgui-styles/` — 21 ready-made ImGui styles + previews (MIT).
+- `GlassUI/` — liquid-glass tokens, widgets and shaders (design reference).
+- `android-blur-imgui/` — 9 GLES3/GL3.3 blur algorithms + FX (design reference).
+- `ImThemes-upstream/` — original Nim theme feed + 48 themes (MIT).
+- `imthemes-rs/` — Rust remake CLI (`validate`, `list`, `show`, `export`,
+  `gallery`, `stats`), 48-theme feed, prebuilt binary and HTML gallery.
+- `README.md` — integration guide and C++ → Rust token conversion table.
+
 `eval/eval_set.json` — 46 trigger queries for measuring the skill description.
 
 ## Related skills
@@ -99,13 +128,17 @@ malware, forensics, C2, EDR evasion) and 63 PayloadsAllTheThings classes.
 - `panxcz-reversal-reversing` — the reverse-engineering half, packaged separately
 - `reverse-engineer-anything` — official REA skill (MCP workflow)
 - `codebase-notes` — build and triage notes for the panxcz codebase
+- Personas `gura`, `elaina`, `x-ai`, `panxcz-sable` — voice layers pointing here
 
 ## License
 
-Apache-2.0 for the hand-written playbooks. The imported `references/rea-skill/`
-tree keeps its upstream MIT license (see `references/rea-skill/LICENSE`); parts
-of it derive from PayloadsAllTheThings (MIT), claude-red, Everything Claude Code
-and Understand-Anything.
+Apache-2.0 for the hand-written playbooks. Bundled companions and ImGui
+upstreams keep their own licenses next to each pack (MIT / Apache-2.0).
+`GlassUI` and `android-blur-imgui` ship no upstream license and are kept as
+local design references only. The imported `references/rea-skill/` tree keeps
+its upstream MIT license (see `references/rea-skill/LICENSE`); parts of it
+derive from PayloadsAllTheThings (MIT), claude-red, Everything Claude Code and
+Understand-Anything.
 
 ---
 

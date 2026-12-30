@@ -1,0 +1,17 @@
+[package]
+name = "imthemes-rs"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Rust remake of Patitotective/ImThemes: parse, validate, browse and export Dear ImGui themes from themes.toml"
+keywords = ["imgui", "themes", "imthemes", "style", "overlay"]
+categories = ["command-line-utilities", "gui"]
+
+[dependencies]
+toml = "0.8"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

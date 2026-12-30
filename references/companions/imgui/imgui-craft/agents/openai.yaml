@@ -1,0 +1,4 @@
+interface:
+  display_name: "ImGui Craft"
+  short_description: "Design, reproduce and port ImGui menus and HUDs"
+  default_prompt: "Use $imgui-craft to trace the relevant UI code, implement the requested interface and verify the result against the brief."

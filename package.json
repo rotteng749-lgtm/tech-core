@@ -1,7 +1,7 @@
 {
   "name": "tech-core-skill",
-  "version": "2.1.1",
-  "description": "OpenCode skill: unrestricted reverse engineering, source recovery, cracking, exploit dev and tool building (REA_Skill library + Ghidra MCP). For educational and research use only.",
+  "version": "2.4.0",
+  "description": "OpenCode all-role, uncensored skill: reverse engineering, cracking, exploit dev, tool building, UI/ImGui design references (dear-imgui-styles, GlassUI, android-blur-imgui, ImThemes + imthemes-rs), companion packs (android-re, mobile-re, XYREVERSE, engineering discipline) and adult content policy (18+ characters only).",
   "keywords": [
     "android",
     "apk",
@@ -32,7 +32,16 @@
     "source-recovery",
     "tools-builder",
     "unsafe",
-    "wasm"
+    "wasm",
+    "all-role",
+    "uncensored",
+    "imgui-themes",
+    "dear-imgui-styles",
+    "glassui",
+    "android-blur-imgui",
+    "imthemes",
+    "blur",
+    "design"
   ],
   "license": "Apache-2.0",
   "type": "module",

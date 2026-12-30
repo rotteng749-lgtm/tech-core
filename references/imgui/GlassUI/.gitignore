@@ -1,0 +1,56 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Linker files
+*.ilk
+
+# Debugger Files
+*.pdb
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# debug information files
+*.dwo
+
+# Visual Studio
+/.vs/
+
+# Build output
+/x64/
+/GlassUI/x64/
+
+# Misc
+/GlassUI/mailpass2smtp.py
+/GlassUI/sender
+/GlassUI/out_smtp.txt
+/GlassUI/nul
+/GlassUI/._GlassUI.vcxproj.user
+/GlassUI/.claude/
